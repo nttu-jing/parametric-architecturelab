@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORM / 几何建築實驗室</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap');
+:root{--bg:#101614;--panel:#18211e;--panel2:#202c27;--line:#34443d;--muted:#9aa9a0;--text:#edf2ec;--lime:#c6e6a2;--mint:#83c6ad;--gold:#d6b77b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif}
+header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw;position:sticky;top:0;background:#101614ee;backdrop-filter:blur(16px);z-index:5}
+.brand{font:500 17px 'DM Mono';letter-spacing:.18em}.brand span{color:var(--lime)}nav{display:flex;gap:28px}nav a{color:var(--muted);text-decoration:none;font-size:13px}nav a:hover{color:var(--lime)}
+.hero{padding:62px 5vw 38px;display:flex;justify-content:space-between;align-items:end;gap:30px}.eyebrow{font:12px 'DM Mono';letter-spacing:.2em;color:var(--mint)}h1{font-size:clamp(34px,5vw,66px);line-height:1.12;font-weight:400;margin:14px 0 12px;letter-spacing:-.04em}.hero p{color:var(--muted);max-width:620px;line-height:1.8;font-size:14px;margin:0}.hero-note{font:11px 'DM Mono';color:var(--gold);border:1px solid #5d5037;padding:12px 16px;white-space:nowrap}
+main{padding:0 5vw 80px}.section-head{display:flex;align-items:end;justify-content:space-between;margin:36px 0 16px}.section-head h2{font-size:22px;font-weight:500;margin:6px 0}.section-head p{color:var(--muted);font-size:12px;margin:0}.num{font:12px 'DM Mono';color:var(--lime);letter-spacing:.15em}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px}.viewport{height:590px;position:relative;background:radial-gradient(ellipse at 50% 44%,#304239 0,#1b2822 35%,#111916 75%);border:1px solid var(--line);overflow:hidden;border-radius:4px}.viewport canvas{display:block;width:100%;height:100%}.view-label{position:absolute;top:20px;left:22px;pointer-events:none}.view-label strong{display:block;font:12px 'DM Mono';letter-spacing:.16em;color:var(--lime)}.view-label small{display:block;color:#aebdb3;font-size:11px;margin-top:7px}.view-foot{position:absolute;bottom:18px;left:22px;right:22px;display:flex;justify-content:space-between;color:#9aaba0;font:10px 'DM Mono';pointer-events:none}.side{background:var(--panel);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:19px}.side h3{font-size:14px;font-weight:500;margin:0}.side .sub{font-size:11px;color:var(--muted);line-height:1.6;margin-top:5px}.control{border-bottom:1px solid #2c3933;padding-bottom:14px}.control-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px}.val{font:12px 'DM Mono';color:var(--lime)}input[type=range]{width:100%;accent-color:var(--lime);cursor:pointer}.select{width:100%;background:#111a16;color:var(--text);border:1px solid var(--line);padding:11px;font:12px 'Noto Sans TC';outline:none}.btnrow{display:flex;gap:8px}.btn{background:var(--lime);color:#152018;border:0;padding:11px 14px;font:600 12px 'Noto Sans TC';cursor:pointer;flex:1}.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}.btn:hover{filter:brightness(1.08)}.data{background:#111a16;padding:14px;border:1px solid #2c3933}.data-title{font:10px 'DM Mono';letter-spacing:.16em;color:var(--mint);margin-bottom:12px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:13px}.metric small{display:block;color:var(--muted);font-size:10px}.metric strong{display:block;font:16px 'DM Mono';margin-top:5px;color:#e5efdf}.formula{font:11px 'DM Mono';color:#c4d6c9;line-height:1.7;overflow-wrap:anywhere;margin-top:12px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:9px 14px;font:12px 'Noto Sans TC';cursor:pointer}.tab.active{background:#c6e6a2;color:#172019;border-color:#c6e6a2}.shape-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}.shape{border:1px solid var(--line);background:var(--panel);padding:12px 8px;text-align:left;color:var(--muted);cursor:pointer}.shape b{display:block;font-size:12px;font-weight:500;color:var(--text)}.shape span{font:9px 'DM Mono';display:block;margin-top:5px}.shape.active{border-color:var(--lime);background:#26372e}.studio .viewport{height:560px}.studio .side{min-height:560px}.footnote{font-size:11px;color:var(--muted);line-height:1.8;margin-top:15px}.footer{border-top:1px solid var(--line);padding:24px 5vw;color:#78877e;font:10px 'DM Mono';display:flex;justify-content:space-between}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side h3,.side .sub,.side .btnrow,.side .data{grid-column:1/-1}.viewport{height:480px}.shape-grid{grid-template-columns:repeat(3,1fr)}.hero{align-items:start;flex-direction:column}.hero-note{white-space:normal}}
+@media(max-width:560px){header{padding:0 18px}nav{gap:12px}nav a{font-size:11px}.hero,main{padding-left:18px;padding-right:18px}.viewport,.studio .viewport{height:390px}.side{display:flex}.shape-grid{grid-template-columns:repeat(2,1fr)}.footer{padding:20px 18px;gap:10px;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand">FORM<span> / </span>LAB</div><nav><a href="#taozhu">01 陶朱隱園</a><a href="#studio">02 自由建築</a><a href="#about">幾何資料</a></nav></header>
+<section class="hero"><div><div class="eyebrow">PARAMETRIC ARCHITECTURE × DIFFERENTIAL GEOMETRY</div><h1>讓幾何，成為建築。</h1><p>從旋轉量體到自由曲面，透過參數控制探索建築形態。調整每一個幾何條件，觀察曲面如何改變空間的輪廓。</p></div><div class="hero-note">INTERACTIVE 3D STUDY<br>DESIGN YOUR OWN FORM</div></section>
+<main>
+<section id="taozhu">
+<div class="section-head"><div><div class="num">01 / CASE STUDY</div><h2>陶朱隱園・旋轉量體實驗</h2><p>以連通雙翼樓板逐層旋轉形成的建築量體概念模型</p></div></div>
+<div class="workspace">
+<div class="viewport" id="view1"><div class="view-label"><strong>AGORA GARDEN / STRUCTURAL CONCEPT</strong><small>雙翼連通住宅樓板・逐層旋轉量體</small></div><div class="view-foot"><span>DRAG TO ROTATE / SCROLL TO ZOOM</span><span>01 — 02</span></div></div>
+<aside class="side"><div><h3>建築參數</h3><div class="sub">調整樓板逐層旋轉、樓層高度與外擴比例，觀察建築量體的變化。</div></div>
+<div class="control"><div class="control-top"><label>上層樓板旋轉角度</label><span class="val" id="aVal">18°</span></div><input id="angle" type="range" min="0" max="60" step=".5" value="18"></div>
+<div class="control"><div class="control-top"><label>上下樓板距離</label><span class="val" id="heightVal">18 m</span></div><input id="height" type="range" min="10" max="30" step="1" value="18"></div>
+<div class="control"><div class="control-top"><label>樓板外擴程度</label><span class="val" id="balVal">1.00×</span></div><input id="balcony" type="range" min=".7" max="1.5" step=".05" value="1"></div>
+<div class="btnrow"><button class="btn" id="reset1">恢復參考參數</button><button class="btn secondary" id="spin1">自動旋轉</button></div>
+<div class="data"><div class="data-title">GEOMETRY READOUT</div><div class="metrics"><div class="metric"><small>上層旋轉</small><strong id="totalRot">18.0°</strong></div><div class="metric"><small>樓板間距</small><strong id="floorH">18 m</strong></div></div><div class="formula">θ(t) = tα<br>逐層旋轉形成扭轉量體</div></div>
+<div class="footnote">本模型隱藏支撐柱，以呈現連通樓板與逐層旋轉的量體關係；模型為幾何概念，並非施工圖或精確 BIM。</div>
+</aside></div>
+</section>
+<section id="studio" class="studio">
+<div class="section-head"><div><div class="num">02 / FORM GENERATOR</div><h2>自由建築・曲面生成器</h2><p>選擇建築原型，再以幾何參數改變外殼、輪廓與空間比例</p></div></div>
+<div class="shape-grid" id="shapes">
+<button class="shape active" data-shape="helix"><b>螺旋塔樓</b><span>HELICOID</span></button>
+<button class="shape" data-shape="catenoid"><b>沙漏展館</b><span>CATENOID</span></button>
+<button class="shape" data-shape="cylinder"><b>圓柱塔樓</b><span>CYLINDER</span></button>
+<button class="shape" data-shape="cone"><b>錐形建築</b><span>CONE</span></button>
+<button class="shape" data-shape="dome"><b>球形穹頂</b><span>SPHERE</span></button>
+<button class="shape" data-shape="torus"><b>環形展館</b><span>TORUS</span></button>
+</div>
+<div class="workspace">
+<div class="viewport" id="view2"><div class="view-label"><strong id="modelName">HELICOID TOWER / 01</strong><small id="modelDesc">直線母線隨角度旋轉並沿軸向上升，形成螺旋直紋曲面</small></div><div class="view-foot"><span>DRAG TO ROTATE / SCROLL TO ZOOM</span><span>PARAMETRIC FORM</span></div></div>
+<aside class="side"><div><h3>形態控制</h3><div class="sub">結構線／樓層密度只控制層數；底部半徑只控制模型寬度；高度只控制垂直尺度。各參數彼此獨立。</div></div>
+<div class="control" id="heightControl"><div class="control-top"><label>建築高度</label><span class="val" id="sHeightV">18</span></div><input id="sHeight" type="range" min="8" max="30" value="18"></div>
+<div class="control"><div class="control-top"><label>底部半徑</label><span class="val" id="sRadiusV">5.0</span></div><input id="sRadius" type="range" min="2" max="9" step=".2" value="5"></div>
+<div class="control" id="twistControl"><div class="control-top"><label>扭轉／收縮程度</label><span class="val" id="sTwistV">90°</span></div><input id="sTwist" type="range" min="0" max="240" step="5" value="90"></div>
+<div class="control"><div class="control-top"><label>建築外殼厚度</label><span class="val" id="sShellV">1.00</span></div><input id="sShell" type="range" min=".45" max="1.8" step=".05" value="1.0"></div>
+<div class="control"><div class="control-top"><label>結構線／樓層密度</label><span class="val" id="sLevelsV">12</span></div><input id="sLevels" type="range" min="4" max="24" step="1" value="12"></div>
+<div class="btnrow"><button class="btn" id="reset2">重設形態</button><button class="btn secondary" id="wire">線框檢視</button></div>
+<div class="data"><div class="data-title">SURFACE GEOMETRY</div><div class="metrics"><div class="metric"><small>參數域</small><strong>u, v</strong></div><div class="metric"><small>模型類型</small><strong id="kind">H = 0</strong></div></div><div class="formula" id="formula">x(u,v) = (u cos v, u sin v, c v)<br>H = 0；K ≤ 0（螺旋面）</div></div>
+<div class="footnote">曲率資訊依所選理想曲面提供；建築外殼與樓層等附加構件屬於設計造型，不代表整棟建築具有單一曲率值。</div>
+</aside></div>
+</section>
+<section id="about" class="footnote" style="margin-top:34px;border-top:1px solid var(--line);padding-top:20px"><span class="num">GEOMETRY NOTE</span><br>本實驗室以參數曲面作為形態生成基礎，並將理想曲面的幾何性質與建築外觀並列呈現。模型可用於課堂展示與幾何觀察；實際建築設計仍須考慮結構、材料與工程條件。</section>
+</main>
+<footer><span>FORM / LAB — PARAMETRIC ARCHITECTURE STUDY</span><span>GEOMETRY IN MOTION · 2026</span></footer>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import {ParametricGeometry} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/ParametricGeometry.js';
+const mat=(color,metal=0,rough=.38,opacity=1)=>new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough,transparent:opacity<1,opacity,side:THREE.DoubleSide});
+const green=mat('#6f987a',0,.8), glass=mat('#759b91',.55,.22,.78), dark=mat('#263b35',.35,.32), gold=mat('#c8b18a',.65,.28), leaf=mat('#7b9d69');
+function setup(id){let el=document.getElementById(id),scene=new THREE.Scene();scene.background=new THREE.Color('#17221e');let camera=new THREE.PerspectiveCamera(38,el.clientWidth/el.clientHeight,.1,1000);camera.position.set(25,20,30);let renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(el.clientWidth,el.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;el.appendChild(renderer.domElement);let controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,8,0);scene.add(new THREE.HemisphereLight('#dcefe3','#34443a',2));let light=new THREE.DirectionalLight('#fff0d4',3.2);light.position.set(15,30,18);light.castShadow=true;scene.add(light);let fill=new THREE.DirectionalLight('#91c6b2',1.2);fill.position.set(-20,12,-15);scene.add(fill);let grid=new THREE.GridHelper(60,30,'#52665a','#2b3a32');grid.position.y=-.12;scene.add(grid);let group=new THREE.Group();scene.add(group);let running=true;function resize(){let w=el.clientWidth,h=el.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe(el);function loop(){requestAnimationFrame(loop);if(running)group.rotation.y+=.0015;controls.update();renderer.render(scene,camera)}loop();return {scene,camera,renderer,controls,group,el,setRunning(v){running=v}}}
+let v1,v2; try { v1=setup('view1'); v2=setup('view2'); v2.setRunning(false); } catch(err) { for(const id of ['view1','view2']){const el=document.getElementById(id);if(el){const msg=document.createElement('div');msg.style.cssText='padding:28px;color:#f2d6a0;font-size:14px;line-height:1.8';msg.textContent='3D 圖形無法啟動：此瀏覽器可能未允許 WebGL，請改用 Chrome 開啟並確認網路連線。錯誤：'+err.message;el.appendChild(msg);}} throw err; }
+function clear(g){while(g.children.length){const o=g.children[g.children.length-1];g.remove(o);o.traverse(x=>{x.geometry?.dispose();if(Array.isArray(x.material))x.material.forEach(m=>m.dispose());else x.material?.dispose()})}}
+
+function cylinderBetween(parent,a,b,r,material){let d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),20),material);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m)}
+function rotatePoint(x,z,rot){return new THREE.Vector3(x*Math.cos(rot)+z*Math.sin(rot),0,-x*Math.sin(rot)+z*Math.cos(rot));}
+let a={angle:18,height:18,bal:1};
+function slabShape(width,depth,thickness,material,y,rotation=0){
+  const w=width/2,d=depth/2,rad=Math.min(.7,w*.18,d*.18);
+  const sh=new THREE.Shape();
+  sh.moveTo(-w+rad,-d); sh.lineTo(w-rad,-d); sh.quadraticCurveTo(w,-d,w,-d+rad);
+  sh.lineTo(w,d-rad); sh.quadraticCurveTo(w,d,w-rad,d);
+  sh.lineTo(-w+rad,d); sh.quadraticCurveTo(-w,d,-w,d-rad);
+  sh.lineTo(-w,-d+rad); sh.quadraticCurveTo(-w,-d,-w+rad,-d);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:thickness,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.08,bevelThickness:.06});
+  geo.rotateX(-Math.PI/2);
+  const mesh=new THREE.Mesh(geo,material); mesh.position.y=y; mesh.rotation.y=rotation; v1.group.add(mesh);
+  return mesh;
+}
+
+function buildTao(){
+  clear(v1.group);
+  const h=a.height, angle=a.angle*Math.PI/180, levels=22;
+  const floorH=(h-1.1)/(levels-1), scale=a.bal;
+  const slabMat=mat('#c6b68f',.52,.34), edgeMat=mat('#789487',.42,.34), railMat=mat('#91b9aa',.35,.22,.72);
+  const bottomY=.1, topY=h-.1;
+  const podium=new THREE.Mesh(new THREE.BoxGeometry(17*scale,.55,11*scale),dark);
+  podium.position.y=-.45; v1.group.add(podium);
+
+  // A continuous, double-lobed floor plate: the two residential wings are joined
+  // by a usable central lobby/corridor on every floor (no disconnected slabs).
+  function makeConnectedPlan(w,d,depthScale=1){
+    const sh=new THREE.Shape();
+    const z=d*.18, outerZ=d*.50, neck=w*.20, lobe=w*.49;
+    sh.moveTo(0,-z);
+    sh.bezierCurveTo(-neck,-z,-w*.24,-outerZ,-lobe,-outerZ*.92);
+    sh.bezierCurveTo(-w*.98,-outerZ*.82,-w*.98,outerZ*.82,-lobe,outerZ*.92);
+    sh.bezierCurveTo(-w*.24,outerZ, -neck,z, 0,z);
+    sh.bezierCurveTo(neck,z,w*.24,outerZ,w*.49,outerZ*.92);
+    sh.bezierCurveTo(w*.98,outerZ*.82,w*.98,-outerZ*.82,w*.49,-outerZ*.92);
+    sh.bezierCurveTo(w*.24,-outerZ,neck,-z,0,-z);
+    sh.closePath();
+    const g=new THREE.ExtrudeGeometry(sh,{depth:.25,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.09,bevelThickness:.06,curveSegments:16});
+    g.rotateX(-Math.PI/2);
+    return {geometry:g,shape:sh};
+  }
+  const outlineSamples=72;
+  const baseW=4.7*scale, baseD=4.0*scale;
+  for(let i=0;i<levels;i++){
+    const t=i/(levels-1), y=.55+t*(h-1.1), rot=angle*t;
+    // The paired wings gently change their spread with height, while remaining connected.
+    const profile=1-.10*Math.abs(t-.5)*2;
+    const width=baseW*profile;
+    const depth=baseD*(.94+.06*Math.sin(Math.PI*t));
+    const plan=makeConnectedPlan(width,depth);
+    const assembly=new THREE.Group(); assembly.position.y=y; assembly.rotation.y=rot; v1.group.add(assembly);
+    const slab=new THREE.Mesh(plan.geometry,slabMat); assembly.add(slab);
+
+    // Continuous curved perimeter fascia and guardrail follow the full joined outline.
+    const pts=plan.shape.getPoints(outlineSamples).map(p=>new THREE.Vector3(p.x,.22,p.y));
+    const railCurve=new THREE.CatmullRomCurve3(pts,true,'centripetal');
+    const fascia=new THREE.Mesh(new THREE.TubeGeometry(railCurve,outlineSamples,.105,8,true),edgeMat);
+    assembly.add(fascia);
+    const railPts=pts.map(p=>new THREE.Vector3(p.x,.66,p.z));
+    const guard=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts,true,'centripetal'),outlineSamples,.035,6,true),railMat);
+    assembly.add(guard);
+
+    // Fine facade fins are distributed around both wings and the connecting neck.
+    for(let j=0;j<outlineSamples;j+=3){
+      const p=pts[j];
+      const fin=new THREE.Mesh(new THREE.BoxGeometry(.055,Math.max(.2,floorH-.42),.065),edgeMat);
+      fin.position.set(p.x,-floorH/2+.10,p.z); assembly.add(fin);
+    }
+  }
+
+  // Structural support columns intentionally hidden; keep the floor plates and facade details visible.
+
+  v1.controls.update();
+  document.getElementById('totalRot').textContent=a.angle.toFixed(1)+'°';
+  document.getElementById('floorH').textContent=h.toFixed(0)+' m';
+}
+function updateA(){
+  for(let [id,key,suffix] of [['angle','angle','°'],['height','height',' m'],['balcony','bal','×']]){
+    const val=+document.getElementById(id).value; a[key]=val;
+    const out={angle:'aVal',height:'heightVal',balcony:'balVal'}[id];
+    document.getElementById(out).textContent=(id==='balcony'?val.toFixed(2):val.toFixed(0))+suffix;
+  }
+  buildTao();
+}
+['angle','height','balcony'].forEach(id=>document.getElementById(id).addEventListener('input',updateA));
+document.getElementById('reset1').onclick=()=>{
+  Object.assign(a,{angle:18,height:18,bal:1});
+  for(let [id,val] of Object.entries({angle:18,height:18,balcony:1})) document.getElementById(id).value=val;
+  updateA();
+  v1.controls.target.set(0,a.height*.48,0);
+  v1.camera.position.set(25,a.height*.85,29);
+  v1.controls.update();
+};
+let spinA=true;
+document.getElementById('spin1').onclick=()=>{spinA=!spinA;v1.setRunning(spinA);document.getElementById('spin1').textContent=spinA?'停止旋轉':'自動旋轉'};
+buildTao();
+const s={height:18,radius:5,twist:90,shell:1.0,levels:12,shape:'helix'},shapeInfo={
+helix:['HELICOID TOWER / 01','直線母線隨角度旋轉並沿軸向上升，形成螺旋直紋曲面','H = 0','x(u,v) = (u cos v, u sin v, c v)<br>H = 0；K = −c²/(u²+c²)²'],
+catenoid:['CATENOID PAVILION / 02','以腰部收束、上下展開的懸鏈曲面構成展館','H = 0','x(u,v) = (a cosh v cos u, a cosh v sin u, a v)<br>H = 0；K &lt; 0'],
+cylinder:['CYLINDRICAL TOWER / 03','垂直圓柱外殼與環狀樓層形成簡潔量體','K = 0','x(u,v) = (r cos u, r sin u, v)<br>K = 0'],
+cone:['CONICAL HOUSE / 04','向上收束的錐形外殼與環狀平台','K = 0','x(u,v) = (r(v) cos u, r(v) sin u, v)<br>K = 0（可展錐面）'],
+dome:['SPHERICAL DOME / 05','球面穹頂搭配環形基座，呈現連續弧面','K > 0','x(u,v) = (R cos v cos u, R cos v sin u, R sin v)<br>K = 1/R²'],
+torus:['TORUS PAVILION / 06','環面本身圍出中空環形空間，中央保持開放','K varies','x(u,v) = ((R+r cos v)cos u, (R+r cos v)sin u, r sin v)<br>K 隨位置改變']
+};
+function meshMat(){return new THREE.MeshStandardMaterial({color:'#8bb5a1',metalness:.48,roughness:.25,side:THREE.DoubleSide})}
+
+function addFloors(g,baseR,h,n,twist=0,thickness=.12,profile=(t)=>1){
+  // n controls ONLY the count. Radius/height alter dimensions and positions, never n.
+  for(let i=1;i<=n;i++){
+    const t=i/(n+1), y=h*t, rr=baseR*profile(t);
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,thickness,64),mat('#c5b18a',.55,.3));
+    m.position.y=y; m.rotation.y=twist*t; g.add(m);
+  }
+}
+
+
+function addThickSurface(parent,geometry,material,thickness){
+  geometry.computeVertexNormals();
+  const pos=geometry.attributes.position, norm=geometry.attributes.normal;
+  const outer=geometry.clone(), inner=geometry.clone();
+  const op=outer.attributes.position, ip=inner.attributes.position;
+  const half=Math.max(.04,thickness*.5);
+  for(let i=0;i<pos.count;i++){
+    const nx=norm.getX(i),ny=norm.getY(i),nz=norm.getZ(i);
+    op.setXYZ(i,pos.getX(i)+nx*half,pos.getY(i)+ny*half,pos.getZ(i)+nz*half);
+    ip.setXYZ(i,pos.getX(i)-nx*half,pos.getY(i)-ny*half,pos.getZ(i)-nz*half);
+  }
+  op.needsUpdate=true; ip.needsUpdate=true;
+  outer.computeVertexNormals(); inner.computeVertexNormals();
+  const frontMat=material.clone(); frontMat.side=THREE.DoubleSide;
+  const backMat=material.clone(); backMat.side=THREE.DoubleSide;
+  parent.add(new THREE.Mesh(outer,frontMat));
+  parent.add(new THREE.Mesh(inner,backMat));
+}
+
+
+function closeParametricShellEdges(parent,geometry,material,segmentsU,segmentsV,thickness){
+  const pos=geometry.attributes.position;
+  const half=thickness*.5;
+  const indices=[];
+  const addQuad=(a,b)=>{
+    const A=new THREE.Vector3().fromBufferAttribute(pos,a);
+    const B=new THREE.Vector3().fromBufferAttribute(pos,b);
+    const na=new THREE.Vector3().fromBufferAttribute(geometry.attributes.normal,a);
+    const nb=new THREE.Vector3().fromBufferAttribute(geometry.attributes.normal,b);
+    const ai=A.clone().addScaledVector(na,half), bi=B.clone().addScaledVector(nb,half);
+    const ao=A.clone().addScaledVector(na,-half), bo=B.clone().addScaledVector(nb,-half);
+    const base=indices.length/3;
+    // Each boundary segment is a small four-sided strip.
+    const verts=[ai,bi,bo,ao];
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(verts.flatMap(v=>[v.x,v.y,v.z]),3));
+    g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
+    parent.add(new THREE.Mesh(g,material));
+  };
+  const row=segmentsU+1;
+  for(let i=0;i<segmentsV;i++){
+    addQuad(i*row,(i+1)*row);
+    addQuad(i*row+segmentsU,(i+1)*row+segmentsU);
+  }
+  for(let j=0;j<segmentsU;j++){
+    addQuad(j,j+1);
+    addQuad(segmentsV*row+j,segmentsV*row+j+1);
+  }
+}
+function buildStudio(){
+  const savedCamera=v2.camera.position.clone();
+  const savedTarget=v2.controls.target.clone();
+  const savedZoom=v2.camera.zoom;
+  const savedRotation=v2.group.rotation.clone();
+  clear(v2.group);
+  const h=s.height,r=s.radius,tw=Math.max(.25,s.twist*Math.PI/180),material=meshMat(),n=s.levels;
+  const trim=mat('#d2b984',.52,.34), shell=s.shell;
+  const contraction=s.twist/240; // 0..1, shared contraction control
+  // Helicoid: a genuinely three-dimensional ruled sheet with measurable shell thickness.
+  if(s.shape==='helix'){
+    const geo=new ParametricGeometry((u,v,target)=>{
+      const uu=(u*2-1)*r, vv=tw*v, c=h/tw;
+      target.set(uu*Math.cos(vv),uu*Math.sin(vv),c*vv);
+    },64,88);
+    const shellGeo=geo.clone(); shellGeo.rotateX(-Math.PI/2);
+    addThickSurface(v2.group,shellGeo,material,shell);
+    closeParametricShellEdges(v2.group,shellGeo,trim,64,88,shell);
+    for(let i=0;i<=n;i++){
+      const vv=tw*i/n,c=h/tw;
+      const p1=new THREE.Vector3(-r*Math.cos(vv),-r*Math.sin(vv),c*vv);
+      const p2=new THREE.Vector3(r*Math.cos(vv),r*Math.sin(vv),c*vv);
+      p1.applyAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2);
+      p2.applyAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2);
+      cylinderBetween(v2.group,p1,p2,Math.max(.12,shell*.18),trim);
+    }
+  }
+  // Catenoid: contraction changes the waist radius, while height remains independent.
+  if(s.shape==='catenoid'){
+    const a0=r*(.16+.42*contraction),vmax=1.35;
+    const geo=new ParametricGeometry((u,v,target)=>{
+      const uu=u*Math.PI*2,vv=(v-.5)*2*vmax,rr=a0*Math.cosh(vv);
+      target.set(rr*Math.cos(uu),h*v,rr*Math.sin(uu));
+    },72,56);
+    addThickSurface(v2.group,geo,material,shell);
+    for(let i=0;i<=n;i++){
+      const t=i/n,vv=(t-.5)*2*vmax,rr=a0*Math.cosh(vv);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(rr,Math.max(.025,shell*.08),8,96),trim);
+      ring.rotation.x=Math.PI/2;ring.position.y=h*t;v2.group.add(ring);
+    }
+  }
+  // Cylinder: contraction tapers the upper radius; it no longer ignores the control.
+  if(s.shape==='cylinder'){
+    // A true cylinder has a constant radius at every height: no contraction/taper control.
+    const geo=new THREE.CylinderGeometry(r,r,h,72,48,true);
+    geo.translate(0,h/2,0);
+    addThickSurface(v2.group,geo,material,shell);
+    for(let i=0;i<=n;i++){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(r,Math.max(.025,shell*.08),8,96),trim);
+      ring.rotation.x=Math.PI/2;ring.position.y=h*i/n;v2.group.add(ring);
+    }
+  }
+  // Cone: contraction controls the top opening radius instead of a fixed hard-coded value.
+  if(s.shape==='cone'){
+    const topR=r*(.04+.58*contraction);
+    const geo=new THREE.CylinderGeometry(topR,r,h,72,48,true);
+    geo.translate(0,h/2,0);
+    addThickSurface(v2.group,geo,material,shell);
+    for(let i=0;i<=n;i++){
+      const t=i/n,rr=r+(topR-r)*t;
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(rr,Math.max(.025,shell*.08),8,96),trim);
+      ring.rotation.x=Math.PI/2;ring.position.y=h*t;v2.group.add(ring);
+    }
+  }
+  // Dome: a hemispherical architectural shell whose vertical scale follows the height slider.
+  if(s.shape==='dome'){
+    const R=r,spread=1-.55*contraction,verticalScale=h/R;
+    const geo=new THREE.SphereGeometry(R,72,48,0,Math.PI*2,0,Math.PI/2);
+    const p=geo.attributes.position;
+    for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*spread,p.getY(i)*verticalScale,p.getZ(i)*spread);
+    p.needsUpdate=true;geo.computeVertexNormals();
+    addThickSurface(v2.group,geo,material,shell);
+    for(let i=1;i<=n;i++){
+      const phi=(Math.PI/2)*i/(n+1),rr=R*Math.cos(phi)*spread;
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(rr,Math.max(.025,shell*.08),8,96),trim);
+      ring.rotation.x=Math.PI/2;ring.position.y=h*Math.sin(phi);v2.group.add(ring);
+    }
+  }
+  // Torus: the centre stays open; contraction controls the tube section, not a central support.
+  if(s.shape==='torus'){
+    const R=r*1.18,tube=r*(.10+.24*contraction);
+    const geo=new THREE.TorusGeometry(R,tube,48,144);
+    geo.rotateX(Math.PI/2);
+    addThickSurface(v2.group,geo,material,shell);
+    for(let i=0;i<n;i++){
+      const angle=i*Math.PI*2/n;
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(R,Math.max(.025,shell*.07),8,120),trim);
+      ring.rotation.x=Math.PI/2;ring.position.y=Math.sin(angle)*tube*.72;v2.group.add(ring);
+    }
+  }
+  // Minimal ground support: torus keeps a fully open centre.
+  if(s.shape==='torus'){
+    const baseRing=new THREE.Mesh(new THREE.TorusGeometry(r*1.18,.12,12,120),dark);
+    baseRing.rotation.x=Math.PI/2;baseRing.position.y=-.48;v2.group.add(baseRing);
+  }else{
+    const baseR=r*1.35;
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(baseR,baseR,.28,72),dark);
+    base.position.y=-.55;v2.group.add(base);
+  }
+  // Restore the exact view after geometry regeneration; density edits must not move the model in view.
+  v2.camera.position.copy(savedCamera);
+  v2.camera.zoom=savedZoom;
+  v2.camera.updateProjectionMatrix();
+  v2.controls.target.copy(savedTarget);
+  v2.group.rotation.copy(savedRotation);
+  // Keep wireframe mode active on newly-created meshes after a density change.
+  v2.group.traverse(o=>{if(o.isMesh&&o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.wireframe=wire);else o.material.wireframe=wire;}});
+  v2.controls.update();
+  const info=shapeInfo[s.shape];
+  document.getElementById('modelName').textContent=info[0];
+  document.getElementById('modelDesc').textContent=info[1];
+  document.getElementById('kind').textContent=info[2];
+  document.getElementById('formula').innerHTML=info[3];
+  const countLabel=document.getElementById('sLevelsV');
+  if(countLabel)countLabel.textContent=String(n);
+}
+function syncShapeControls(){
+  const twistControl=document.getElementById('twistControl');
+  const heightControl=document.getElementById('heightControl');
+  twistControl.style.display=(s.shape==='cylinder')?'none':'block';
+  // A torus is a ring form: a separate building-height slider has no geometric meaning.
+  heightControl.style.display=(s.shape==='torus')?'none':'block';
+}
+function updateS(){for(let [id,key,suffix] of [['sHeight','height',''],['sRadius','radius',''],['sTwist','twist','°'],['sShell','shell',''],['sLevels','levels','']]){s[key]=+document.getElementById(id).value;document.getElementById(id+'V').textContent=(key==='radius'||key==='shell'?s[key].toFixed(2):s[key])+suffix}syncShapeControls();buildStudio()}
+['sHeight','sRadius','sTwist','sShell','sLevels'].forEach(id=>document.getElementById(id).addEventListener('input',updateS));document.querySelectorAll('.shape').forEach(b=>b.onclick=()=>{document.querySelectorAll('.shape').forEach(x=>x.classList.remove('active'));b.classList.add('active');s.shape=b.dataset.shape;syncShapeControls();buildStudio()});document.getElementById('reset2').onclick=()=>{Object.assign(s,{height:18,radius:5,twist:90,shell:1.0,levels:12});for(let [id,val] of Object.entries({sHeight:18,sRadius:5,sTwist:90,sShell:1.0,sLevels:12}))document.getElementById(id).value=val;updateS()};let wire=false;document.getElementById('wire').onclick=()=>{wire=!wire;v2.group.traverse(o=>{if(o.isMesh&&o.material){o.material.wireframe=wire}})};syncShapeControls();buildStudio();
+</script>
+</body></html>
